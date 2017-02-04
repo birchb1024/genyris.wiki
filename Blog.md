@@ -1,3 +1,3 @@
-# Genyris-related Blog
+# Genyris-related Web Log
 ***
 
