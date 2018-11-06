@@ -1,3 +1,3 @@
-# Genyris-related Web Log
+# Genyris Web Log
 ***
 
