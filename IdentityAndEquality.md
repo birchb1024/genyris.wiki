@@ -1,4 +1,4 @@
-Identity and Equality
+The Importance of Identity - Units of Measure
 
 Abstract
 
@@ -11,10 +11,10 @@ November, 2018
 
 - [Anonymous Values and Equality](#anonymous-values-and-equality)
 - [Units of Measure - Adding Type Information to Values](#units-of-measure---adding-type-information-to-values)
-    - [Units as Types](#units-as-types)
-    - [Add Unit Types to Anonymous Values](#add-unit-types-to-anonymous-values)
-        - [Boxing values in Lua functions](#boxing-values-in-lua-functions)
-        - [Boxing Values in Lua Tables](#boxing-values-in-lua-tables)
+- [Units as Types](#units-as-types)
+- [Add Unit Types to Anonymous Values](#add-unit-types-to-anonymous-values)
+    - [Boxing Values in Lua Functions](#boxing-values-in-lua-functions)
+    - [Boxing Values in Lua Tables](#boxing-values-in-lua-tables)
 - [Finally](#finally)
 
 <!-- /TOC -->
@@ -64,7 +64,7 @@ Units of measure (or lack of) in computer systems are a serious problem, even fo
 
 We need to assign units of measure to numeric values for almost all engineering, scientific and business pursuits. Except in the rarified world of Mathematics it's a hard to think of examples of numbers whose units are irrelevant. According to [Douglas Adams](https://blackwells.co.uk/bookshop/product/The-Hitchhikers-Guide-to-the-Galaxy-by-Douglas-Adams-Tim-Marrs-designer/9780575115347) the *Answer to the Ultimate Question of Life, The Universe, and Everything* - is 42. The next logical question is: 42 what? Is that 42 newton-seconds?
 
-## Units as Types 
+# Units as Types 
 
 In a language designed for the purpose, such as Genyris, adding units to values is straightforward. Units are a kind of type, so it suffices to add the required type to the value. First we declare types for the units:
 
@@ -112,7 +112,7 @@ Length
 ```
 Show me the code: [length.g](https://raw.githubusercontent.com/birchb1024/genyris/master/examples/length.g)
 
-## Add Unit Types to Anonymous Values
+# Add Unit Types to Anonymous Values
 
 In the previous example it was easy to associate a type with a number since the language has unique identifiable atoms. And is designed to support this. However in a language where values are anonymous, such as Lua, we need to find another technique to associate a value with its type. There are two main approaches:
 * build a side-table which holds the value's type and which points to the value by reference
@@ -149,7 +149,7 @@ We can embed a value in an object which is identifiable an unique - in Lua as a 
 
 > Boxing, otherwise known as wrapping, is the process of placing a primitive type within an object so that the primitive can be used as a reference object.
 
-### Boxing values in Lua functions
+## Boxing Values in Lua Functions
 
 In Lua we can us a closure as a holder for a value, however the syntax this is not great since we need to call the function to extract the value. 
 ```Lua
@@ -185,7 +185,7 @@ However the syntax for arithmetic is not what we would like becuase additional b
 ```
 And worse, the units have not been converted correctly. To re-define addition we need to override the Lua addition operator using Lua *metatables*.  However in Lua all functions share the same meta-table which complicates the despatch-on-type. Instead we can box the values in tables, which can have their own meta-tables.
 
-### Boxing Values in Lua Tables
+## Boxing Values in Lua Tables
 
 To box a number into a table in Lua it suffices to enclose it in curly braces. This creates array with the value at position 1, which can be retrieved with the index operator:
 
