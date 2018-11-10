@@ -62,9 +62,11 @@ Units of measure (or lack of) in computer systems must be a serious problem, eve
 >
 > A navigation team at the Jet Propulsion Laboratory used the metric system of millimeters and meters in its calculations, while Lockheed Martin Astronautics in Denver, which designed and built the spacecraft, provided crucial acceleration data in the English system of inches, feet and pounds.
 >
->As a result, JPL engineers mistook acceleration readings measured in English units of pound-seconds for a metric measure of force called newton-seconds. - [LA Times](http://articles.latimes.com/1999/oct/01/news/mn-17288)
+>As a result, JPL engineers mistook acceleration readings measured in English units of pound-seconds for a metric measure of force called newton-seconds. - [LA Times, 1999](http://articles.latimes.com/1999/oct/01/news/mn-17288)
 
-We need to assign units of measure to numeric values for almost all engineering, scientific and business pursuits. Except in the rarified world of Mathematics it's a hard to think of examples of numbers whose units are irrelevant. According to [Douglas Adams](https://blackwells.co.uk/bookshop/product/The-Hitchhikers-Guide-to-the-Galaxy-by-Douglas-Adams-Tim-Marrs-designer/9780575115347) the *Answer to the Ultimate Question of Life, The Universe, and Everything* - is 42. The next logical question is: 42 what? Is that 42 newton-seconds?
+We assign units of measure to numeric values in almost all engineering, scientific and business pursuits. Except in the rarified world of Mathematics it's a hard to think of examples of numbers whose units are irrelevant. According to [Douglas Adams](https://blackwells.co.uk/bookshop/product/The-Hitchhikers-Guide-to-the-Galaxy-by-Douglas-Adams-Tim-Marrs-designer/9780575115347) the *Answer to the Ultimate Question of Life, The Universe, and Everything* - is 42. 
+
+The next logical question is: Forty-two what? Is that 42 newton-seconds?
 
 # Units as Types 
 
@@ -117,10 +119,10 @@ Show me the code: [length.g](https://raw.githubusercontent.com/birchb1024/genyri
 # Adding Unit Types to Anonymous Values
 
 In the previous example it was easy to associate a type with a number since the language has unique identifiable atoms. Genyris is designed to support this. However in a language where values are anonymous, such as Lua, we need to find another technique to associate a value with its type. There are two main approaches:
-* build a side-table which holds the value's type and which points to the value by reference,
-* embed the value in some other kind of identifiable object which *can* be associated with a type (boxing).
+* build a map which holds the value's type and which points to the value by reference,
+* embed the value with it's type in some other kind of identifiable object which *can* be associated with a type (boxing).
 
-Lets explore the first approach. We need a data structure to hold a mapping between values, and types. In Lua this is a provided via a table. But first we need to define some units in tables.
+Lets explore the first approach. We need a data structure to hold a mapping between values and types. In Lua this is a provided by a table. But first we need to define some units in tables.
 
 ```Lua
 Length = { classname = 'Length'}
@@ -139,13 +141,13 @@ function tag(class, object)
     return object
 end
 ```
-lets create some values and assign types to them. 
+let's create some values and assign types to them. 
 ```Lua
 > x = tag(Inches, 12)
 > y = tag(Meters, 12.0)
 stdin:3: Error: Object already assigned a type!
 ```
-But we get an error because Lua uses the `==` operation in the evaluation of table keys. When the second assigned of 12.0 is attempted, it is matched with the value for Inches already in the table. In Lua values are not identfiable by any means. Which leads us to try 'boxing'.
+But we get an error because Lua uses the `==` operation in the evaluation of table keys. When the second assigned of 12.0 is attempted, it is matched with the value for Inches already in the table. In Lua values are not identfiable by any means. Which leads to the second approach.
 
 We can embed a value in an object which is identifiable and unique - in Lua as a closure or a table. This known as [boxing](https://en.wikipedia.org/wiki/Object_type_(object-oriented_programming)#Boxing)
 
@@ -153,7 +155,7 @@ We can embed a value in an object which is identifiable and unique - in Lua as a
 
 ## Boxing Values in Lua Functions
 
-In Lua we can us a closure as a holder for a value, however the syntax this is not great since we need to call the function to extract the value. 
+In Lua we can use a closure as a holder for a value, however the syntax is not great since we need to call the function to extract the value. 
 ```Lua
 > box = function () return 42 end
 > box()
@@ -171,7 +173,7 @@ function tag(class, object)
     return box
 end
 ```
-This allows us to at least obtain the value's class correctly:
+This allows us to obtain a value's class correctly:
 ```Lua
 > x = tag(Inches, 12)
 > y = tag(Meters, 12)
@@ -180,12 +182,12 @@ Inches
 > value_to_type[y].classname
 Meters
 ```
-However the syntax for arithmetic is not what we would like because additional braces are required:
+However the syntax for arithmetic is not what we would like because additional braces are still required:
 ```Lua
 > x() + y()
 24
 ```
-Worse, the units have not been converted correctly. We can fix that by re-defining addition by overriding the Lua addition operator `+` using Lua *metatables*.  However in Lua all functions share the same meta-table and this will complicate coding despatch-on-type. Instead we can box the values in tables, which can have their own meta-tables.
+Worse, the units have not been converted correctly. We can fix that by re-defining addition by overriding the Lua addition operator `+` using Lua *metatables*.  However in Lua all functions share the same meta-table and this will complicate coding despatch-on-type. Instead we can box the values in tables. Each can have their own meta-tables.
 
 ## Boxing Values in Lua Tables
 
@@ -289,9 +291,9 @@ Show me the code: [length.lua](./src/length.lua)
 
 Implementing Genyris-style dynamic, multiclass types in traditional languages will require a variety of meta-programming depending upon the facilities provided. Lua is a good language for experimentation because it does not implement higher-level types or units itself, rather it provides mechanisms which allow the programmer to add them in their preferred style.  
 
-Languages which treat values as unique are safer than those with anonymous values because it is easier (nay possible) to correctly manage units of measure (and other types) so essential in real-world computation. Some languages (such as C#, Java) provide automated boxing and un-boxing which acknowledge the need to make values referable. 
+Languages which treat values as unique are safer than those with anonymous values because it is easier (nay possible) to correctly manage units of measure (and other types) so essential in real-world computation. Some languages (such as C#, Java) provide automated boxing and un-boxing which acknowledge the need to make values referable.  However even languages such as Common Lisp which have referable values do not provide an easy way to assign new types to values. 
 
-However even languages such as Common Lisp which have referable values do not provide an easy way to assign new types to values. This is why all Genyris values are first-class in that they are both referable and typeable. They can be uniquely identified and tagged with user-defined types in addition to the underlying physical type.
+This is why all Genyris values are first-class in that they are both referable and typeable. They can be uniquely identified and tagged with user-defined types in addition to the underlying physical type.
 
 ### Footnotes
 
