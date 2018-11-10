@@ -2,7 +2,7 @@ The Importance of Identity - Units of Measure
 
 Abstract
 
-This essay addresses concepts of identity of objects inside programs and how values need to be identifiable so that the can be classified and assigned types. In this essay we use Lua anD Genyris for showing examples. 
+This essay addresses concepts of identity of objects inside programs and how values need to be identifiable so that the can be classified and assigned types. In this essay we use Lua and Genyris for showing examples. 
 
 Author: Peter Birch
 
@@ -10,17 +10,18 @@ November, 2018
 <!-- TOC -->
 
 - [Anonymous Values and Equality](#anonymous-values-and-equality)
-- [Units of Measure - Adding Type Information to Values](#units-of-measure---adding-type-information-to-values)
+- [Forty-Two What?](#forty-two-what)
 - [Units as Types](#units-as-types)
-- [Add Unit Types to Anonymous Values](#add-unit-types-to-anonymous-values)
+- [Adding Unit Types to Anonymous Values](#adding-unit-types-to-anonymous-values)
     - [Boxing Values in Lua Functions](#boxing-values-in-lua-functions)
     - [Boxing Values in Lua Tables](#boxing-values-in-lua-tables)
-- [Finally](#finally)
+- [Values Matter](#values-matter)
+        - [Footnotes](#footnotes)
 
 <!-- /TOC -->
 # Anonymous Values and Equality
 
-Most mainstream programming languages treat atomic value types (such as numbers and strings) as anonymous. In Lua for example there is no way to discover the identity of a number. The equality operation tests only the value of the atom. Further Lua ignores the subtype abd compares floats and integers quite happily.
+Most mainstream programming languages treat atomic value types (such as numbers and strings) as anonymous. In Lua for example there is no way to discover the identity of a number. The equality operation tests only the value of the atom. Further Lua ignores the subtype and compares floats and integers quite happily.
 
 ```Lua
 > 12 == 12
@@ -28,9 +29,9 @@ true
 > 12 == 12.0
 true
 ```
-Languages in the Lisp family such as Scheme ans Genyris have an explicit `eq?` operation which compares the address in memory of the values. This helps identify the individual values. In fact Scheme has three equality tests: `eq?`, `equal?` and `=`
+Languages in the Lisp family such as Scheme and Genyris have an explicit `eq?` operation which compares the address in memory of the values. This helps identify the individual values. In fact Scheme has three equality tests: `eq?`, `equal?` and `=`
 
-In Genyris we can determine if two values are the same physical object:
+Genyris can determine if two values are the same physical object:
 
 ```Lisp
 > eq? 12 12
@@ -45,17 +46,18 @@ To compare the values we use `equal?`
 :
 true
 ```
-# Units of Measure - Adding Type Information to Values
+# Forty-Two What?
 
-Whilst abstraction is a worthy goal in many situations, in the real world, values, especially numbers are not equal. Identical numbers may have distinct and incompatible meanings. Hence the expression *Act your age, not your shoe size!*
+Whilst abstraction is a worthy goal in many situations, in the real world values are not equal - especially numbers. Identical numbers may have distinct and incompatible meanings. Consider the expression *Act your age, not your shoe size!*
 
 Formally age is measured in years typically and in the US, shoe sizes vary from 6 to 11. Sadly our dynamic programming languages cannot signal the units of a value, and even static typed languages would allow operations on values of mixed types. 
 
 ```Lua
+-- Lua
 my_shoe_size = 9
-my_mental_age = my_shoe_size -- Wrong!
+my_mental_age = my_shoe_size -- Wrong but accepted by the computer!
 ```
-Units of measure (or lack of) in computer systems are a serious problem, even for the smartest people working at NASA.
+Units of measure (or lack of) in computer systems must be a serious problem, even for the smartest people working at NASA.
 > NASA lost its $125-million Mars Climate Orbiter because spacecraft engineers failed to convert from English to metric measurements when exchanging vital data before the craft was launched, space agency officials said Thursday.
 >
 > A navigation team at the Jet Propulsion Laboratory used the metric system of millimeters and meters in its calculations, while Lockheed Martin Astronautics in Denver, which designed and built the spacecraft, provided crucial acceleration data in the English system of inches, feet and pounds.
@@ -77,7 +79,7 @@ class Meters(Length)
    def .toMeters() .self
 ```
 
-Now we can tag the values with their units, here we store the value in a variable `y`:
+Now we can tag the values with their units, and store the value in a variable:
 
 ```Lisp
 > var y (tag Meters 1.0)
@@ -85,7 +87,7 @@ Now we can tag the values with their units, here we store the value in a variabl
 1.0 # Meters Bignum
 ```
 
-The type is bound to that unique instance of the number. Hence the interpreter also prints the types of the values. We can add other similar units: 
+The type is bound to that unique instance of the number 1.0.  The interpreter also prints the types of the values. We can add other similar units and provide conversion functions: 
 
 ```Lisp
 class Inches(Length)
@@ -97,7 +99,7 @@ class Inches(Length)
 12 # Inches Bignum
 ```
 
-And we can operate on families of units with complete safety by defining conversions and arithmetic operations: 
+Now we can operate on families of units with complete safety by defining arithmetic operations which convert to a common unit, meters: 
 
 ```Lisp
 Length
@@ -112,20 +114,20 @@ Length
 ```
 Show me the code: [length.g](https://raw.githubusercontent.com/birchb1024/genyris/master/examples/length.g)
 
-# Add Unit Types to Anonymous Values
+# Adding Unit Types to Anonymous Values
 
-In the previous example it was easy to associate a type with a number since the language has unique identifiable atoms. And is designed to support this. However in a language where values are anonymous, such as Lua, we need to find another technique to associate a value with its type. There are two main approaches:
-* build a side-table which holds the value's type and which points to the value by reference
-* embed the value in some other kind of identifiable object which *can* be associated with a type,
+In the previous example it was easy to associate a type with a number since the language has unique identifiable atoms. Genyris is designed to support this. However in a language where values are anonymous, such as Lua, we need to find another technique to associate a value with its type. There are two main approaches:
+* build a side-table which holds the value's type and which points to the value by reference,
+* embed the value in some other kind of identifiable object which *can* be associated with a type (boxing).
 
-Lets explore the first approach. We need a data structure to hold a mapping between values, and types. In Lua this is a provided via a table. But first we need to define some units.
+Lets explore the first approach. We need a data structure to hold a mapping between values, and types. In Lua this is a provided via a table. But first we need to define some units in tables.
 
 ```Lua
 Length = { classname = 'Length'}
 Inches = { classname = 'Inches'}
 Meters = { classname = 'Meters'}
 ```
-We can define the details of these units later. Now we need a lookup table between values and their types, and a function to make the association. The function will ensure a value ca nonly ever have a single type.
+We can define the details of these units later. Now we need a mapping between values and their types, and a function to make the association. The function will ensure a value can only ever have a single type.
 ```Lua
 value_to_type = {} -- table to store type information
 
@@ -143,9 +145,9 @@ lets create some values and assign types to them.
 > y = tag(Meters, 12.0)
 stdin:3: Error: Object already assigned a type!
 ```
-We see an error because Lua uses the `==` operation in the evaluation of table keys. When the second assigned of 12.0 is attempted, it is matched with the value for Inches already in the table. In Lua values are not identfiable by any means. Which leads us to 'boxing'.
+But we get an error because Lua uses the `==` operation in the evaluation of table keys. When the second assigned of 12.0 is attempted, it is matched with the value for Inches already in the table. In Lua values are not identfiable by any means. Which leads us to try 'boxing'.
 
-We can embed a value in an object which is identifiable an unique - in Lua as a closure or a table. This known as [boxing](https://en.wikipedia.org/wiki/Object_type_(object-oriented_programming)#Boxing)
+We can embed a value in an object which is identifiable and unique - in Lua as a closure or a table. This known as [boxing](https://en.wikipedia.org/wiki/Object_type_(object-oriented_programming)#Boxing)
 
 > Boxing, otherwise known as wrapping, is the process of placing a primitive type within an object so that the primitive can be used as a reference object.
 
@@ -157,7 +159,7 @@ In Lua we can us a closure as a holder for a value, however the syntax this is n
 > box()
 42
 ```
-We could try to hide this in the tag() function:
+We could try to hide the box creation in the tag() function:
 ```Lua
 value_to_type = {}
 function tag(class, object)
@@ -169,7 +171,7 @@ function tag(class, object)
     return box
 end
 ```
-This allows us to at least obtain the value's class:
+This allows us to at least obtain the value's class correctly:
 ```Lua
 > x = tag(Inches, 12)
 > y = tag(Meters, 12)
@@ -178,12 +180,12 @@ Inches
 > value_to_type[y].classname
 Meters
 ```
-However the syntax for arithmetic is not what we would like becuase additional braces are required:
+However the syntax for arithmetic is not what we would like because additional braces are required:
 ```Lua
 > x() + y()
 24
 ```
-And worse, the units have not been converted correctly. To re-define addition we need to override the Lua addition operator using Lua *metatables*.  However in Lua all functions share the same meta-table which complicates the despatch-on-type. Instead we can box the values in tables, which can have their own meta-tables.
+Worse, the units have not been converted correctly. We can fix that by re-defining addition by overriding the Lua addition operator `+` using Lua *metatables*.  However in Lua all functions share the same meta-table and this will complicate coding despatch-on-type. Instead we can box the values in tables, which can have their own meta-tables.
 
 ## Boxing Values in Lua Tables
 
@@ -194,9 +196,9 @@ To box a number into a table in Lua it suffices to enclose it in curly braces. T
 > boxed42[1] == 42
 true
 ```
-We can leverage the meta-table features of Lua to associate the box with another table do denote type. In doing so we can redefine the arithmetic operators to achieve expected syntax.
+We can leverage the meta-table features of Lua to associate the box with another table to denote type. In doing so we can redefine the arithmetic operators to achieve expected syntax.
 
-We need a function to create classes for the unit types. This function allocates a table which includes an `__add` function which re-defines addition, a string rendition which includes the unit name and references to the parent class:
+We will write a function to create classes for the unit types - `class`[1](#complexlua). This function allocates a table which includes an `__add` function which re-defines addition, a string rendition which includes the unit name and references to the parent class:
 ```Lua
 function class(classname, parent)
     local klass = { classname = classname }
@@ -227,7 +229,7 @@ function Length.__tostring(self)
     return self[1] .. ' ' .. getmetatable(self).classname
 end
 ```
-We need to classify the boxed object to ensure it is a boxed number,
+We need to classify the provided value object to ensure it is a boxed number,
 ```Lua
 function Length.valid(obj)
     return type(obj) == 'table' 
@@ -253,7 +255,15 @@ function Length:toInches()
     return tag(Inches, {self:toMeters()[1]/Inches.norm}) 
 end
 ```
-With this framework we can now manipulate values with units in Lua:
+With this framework we can now declare the units:
+```Lua
+Meters = class('Meters', Length)
+Meters.toMeters = function(self) return self end
+
+Inches = class('Inches', Length)
+Inches.norm = 0.0254
+```
+and manipulate values with units:
 
 ```Lua
 > a = tag(Inches, {34})
@@ -275,15 +285,17 @@ And we can be certain that the units follow the boxed values as they move around
 
 Show me the code: [length.lua](./src/length.lua)
 
-# Finally
+# Values Matter
 
-Implementing Genyris-style dynamic, multiclass types in traditional languages will require a variety of meta-programming depending upon the facilities provided.
+Implementing Genyris-style dynamic, multiclass types in traditional languages will require a variety of meta-programming depending upon the facilities provided. Lua is a good language for experimentation because it does not implement higher-level types or units itself, rather it provides mechanisms which allow the programmer to add them in their preferred style.  
 
 Languages which treat values as unique are safer than those with anonymous values because it is easier (nay possible) to correctly manage units of measure (and other types) so essential in real-world computation. Some languages (such as C#, Java) provide automated boxing and un-boxing which acknowledge the need to make values referable. 
 
 However even languages such as Common Lisp which have referable values do not provide an easy way to assign new types to values. This is why all Genyris values are first-class in that they are both referable and typeable. They can be uniquely identified and tagged with user-defined types in addition to the underlying physical type.
 
+### Footnotes
 
+<a name="complexlua">1.</a> This Lua code is quite complex, explanations are available in the book [Programming in Lua](https://www.lua.org/pil/13.html).
 
 
 
