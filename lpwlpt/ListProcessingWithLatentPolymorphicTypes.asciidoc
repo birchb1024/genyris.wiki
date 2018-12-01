@@ -1,6 +1,7 @@
 = List Processing with Latent Polymorphic Types
 Peter Birch
 v 1.1, August 2004
+:imagesdir: lpwlpt
 :toc:
 
 .Abstract
