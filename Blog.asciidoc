@@ -1,0 +1,29 @@
+[[genyris-blog]]
+= Genyris Blog
+Peter Birch <birchb1024@gmail.com>
+
+Writing about the Genyris project.
+
+[width="100%", cols="10%,90%"]
+|=======
+
+|28.11.2018
+|https://github.com/birchb1024/genyris/wiki/IdentityAndEquality[The
+Importance of Identity - Units of Measure]
+
+Implementing units of measure for numbers - showing that identity is
+essential fro adding types to values. Examples in Genyris and Lua.
+
+|28.8.2004
+|https://raw.githubusercontent.com/birchb1024/genyris/master/doc/articles/Comp-lang-lisp-posting.txt[Deep
+Typing for Plain Old Lists - A new kind of LISP?]
+
+|28.8.2004
+|comp.lang.lisp Announcement for the start of the Genyris project. -
+
+https://github.com/birchb1024/genyris/wiki/ListProcessingWithLatentPolymorphicTypes[List
+Processing with Latent Polymorphic Types]
+An essay advocating adding type information to Cons cells and multiclass
+classification. Re-formatted in Markdown from the original tex
+https://github.com/birchb1024/genyris/blob/master/doc/articles/GenyrisEssay20040826.pdf[PDF]
+|=======
