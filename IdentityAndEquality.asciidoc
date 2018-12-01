@@ -227,7 +227,7 @@ We can embed a value in an object which is identifiable and unique - in
 Lua as a closure or a table. This known as boxing.
 
 ____
-Boxing, otherwise known as wrapping, is the process of placing a
+indexterm:[boxing] Boxing, otherwise known as wrapping, is the process of placing a
 primitive type within an object so that the primitive can be used as a
 reference object. https://en.wikipedia.org/wiki/Object_type_(object-oriented_programming)#Boxing[Wikipedia]
 ____
@@ -308,7 +308,9 @@ another table to denote type. In doing so we can redefine the arithmetic
 operators to achieve expected syntax.
 
 We will write a function to create classes for the unit types -
-`class` link:#complexlua[1]. This function allocates a table which
+`class`. footnote:[This Lua code is quite complex, explanations are available in the
+book https://www.lua.org/pil/13.html[Programming in Lua]. ]
+ This function allocates a table which
 includes an `__add` function which re-defines addition, a string
 rendition which includes the unit name and references to the parent
 class:
@@ -448,9 +450,4 @@ This is why all Genyris values are first-class in that they are both
 referable and typeable. They can be uniquely identified and tagged with
 user-defined types in addition to the underlying physical type.
 
-[[footnotes]]
-Footnotes
-^^^^^^^^^
 
-\1. This Lua code is quite complex, explanations are available in the
-book https://www.lua.org/pil/13.html[Programming in Lua].
